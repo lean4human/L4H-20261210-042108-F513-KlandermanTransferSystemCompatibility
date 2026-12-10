@@ -1,0 +1,139 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $G$ be a finite group, let $e$ be its trivial subgroup, and let $T$ be a $G$-transfer system.",
+      "id": "finite-group",
+      "lean_fragment": "  ∀ (G : Type) [Group G] [Finite G] (T : Klanderman42.TransferSystem G),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A $G$-transfer system is a relation on all subgroups of $G$. Its arrows $K\\to H$ satisfy $K\\le H$. The relation is reflexive, transitive and closed under conjugation. It is closed under restriction, meaning that $K\\to H$ and $L\\le H$ imply $K\\cap L\\to L$.",
+      "id": "transfer-axioms",
+      "lean_fragment": "structure Klanderman42.TransferSystem (G : Type u) [Group G] where\n  rel : Subgroup G → Subgroup G → Prop\n  refines : ∀ {K H}, rel K H → K ≤ H\n  refl : ∀ H, rel H H\n  trans : ∀ {K H L}, rel K H → rel H L → rel K L\n  restrict : ∀ {K H L}, rel K H → L ≤ H → rel (K ⊓ L) L\n  conjugate : ∀ (g : G) {K H}, rel K H →\n    rel (K.map (MulAut.conj g).toMonoidHom) (H.map (MulAut.conj g).toMonoidHom)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Connected components are taken in the undirected graph with the subgroups as vertices and an edge for each transfer arrow between distinct subgroups.",
+      "id": "arrow-graph",
+      "lean_fragment": "def Klanderman42.arrowGraph (T : Klanderman42.TransferSystem G) : SimpleGraph (Subgroup G) where\n  Adj K H := K ≠ H ∧ (T.rel K H ∨ T.rel H K)\n  symm := ⟨by\n    intro K H h\n    exact ⟨Ne.symm h.1, h.2.symm⟩⟩\n  loopless := ⟨by intro K h; exact h.1 rfl⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Suppose the graph of transfer arrows has exactly two connected components, one containing $e$ and the other containing $G$",
+      "id": "two-components",
+      "lean_fragment": "def Klanderman42.TwoComponents (T : Klanderman42.TransferSystem G) : Prop :=\n  (Klanderman42.arrowGraph T).connectedComponentMk ⊥ ≠\n      (Klanderman42.arrowGraph T).connectedComponentMk ⊤ ∧\n  ∀ c : (Klanderman42.arrowGraph T).ConnectedComponent,\n    c = (Klanderman42.arrowGraph T).connectedComponentMk ⊥ ∨\n    c = (Klanderman42.arrowGraph T).connectedComponentMk ⊤",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "the only arrow in the latter component is $G\\to G$.",
+      "id": "only-top-identity",
+      "lean_fragment": "def Klanderman42.TopIsolated (T : Klanderman42.TransferSystem G) : Prop :=\n  ∀ H, T.rel H ⊤ ∨ T.rel ⊤ H → H = ⊤",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "By Definition 2.14, an ordered pair $(T,U)$ is compatible if $T\\subseteq U$ and, for all $B,C\\le A\\le G$, $B\\to A$ in $T$ and $B\\cap C\\to B$ in $U$ imply $C\\to A$ in $U$.",
+      "id": "ordered-compatibility",
+      "lean_fragment": "def Klanderman42.Extends (T U : Klanderman42.TransferSystem G) : Prop :=\n  ∀ K H, T.rel K H → U.rel K H\n\n/-- Definition 2.14 for the ordered pair (T, U). -/\ndef Klanderman42.Compatible (T U : Klanderman42.TransferSystem G) : Prop :=\n  Klanderman42.Extends T U ∧ ∀ A B C : Subgroup G, B ≤ A → C ≤ A →\n    T.rel B A → U.rel (B ⊓ C) B → U.rel C A",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A transfer system is saturated if $L\\le K\\le H$ and $L\\to H$ imply $K\\to H$.",
+      "id": "saturation",
+      "lean_fragment": "def Klanderman42.Saturated (T : Klanderman42.TransferSystem G) : Prop :=\n  ∀ L K H : Subgroup G, L ≤ K → K ≤ H → T.rel L H → T.rel K H",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "By Definitions 2.16–2.17, $T$ is LSP if every $U$ compatible with $T$ in this order is either the least saturated extension of $T$ or the complete transfer system of all subgroup inclusions.",
+      "id": "lsp-definition",
+      "lean_fragment": "def Klanderman42.hull (T : Klanderman42.TransferSystem G) (K H : Subgroup G) : Prop :=\n  ∀ U : Klanderman42.TransferSystem G,\n    Klanderman42.Saturated U → Klanderman42.Extends T U → U.rel K H\n\n/-- Definition 2.17 with equality of arrow relations. -/\ndef Klanderman42.LesserSimplyPaired (T : Klanderman42.TransferSystem G) : Prop :=\n  ∀ U : Klanderman42.TransferSystem G, Klanderman42.Compatible T U →\n    (∀ K H, U.rel K H ↔ Klanderman42.hull T K H) ∨ (∀ K H, U.rel K H ↔ K ≤ H)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Then $T$ is not lesser simply paired (LSP)",
+      "id": "non-lsp-conclusion",
+      "lean_fragment": "    Klanderman42.TwoComponents T → Klanderman42.TopIsolated T →\n      ¬ Klanderman42.LesserSimplyPaired T ∧ Klanderman42.Compatible T (Klanderman42.generated T)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "where $U$ is the least $G$-transfer system containing $T$ and the arrow $e\\to G$.",
+      "id": "ordinary-generated-extension",
+      "lean_fragment": "def Klanderman42.generated (T : Klanderman42.TransferSystem G) : Klanderman42.TransferSystem G where\n  rel K H := ∀ U : Klanderman42.TransferSystem G,\n    Klanderman42.Extends T U → U.rel ⊥ ⊤ → U.rel K H\n  refines := by\n    intro K H h\n    exact h (Klanderman42.completeSystem G) (fun _ _ h => T.refines h) bot_le\n  refl H U _ _ := U.refl H\n  trans h₁ h₂ U hT he := U.trans (h₁ U hT he) (h₂ U hT he)\n  restrict h hL U hT he := U.restrict (h U hT he) hL\n  conjugate := by\n    intro g K H h U hT he\n    exact U.conjugate g (h U hT he)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$(T,U)$ is a compatible pair, where $U$ is the least $G$-transfer system containing $T$ and the arrow $e\\to G$.",
+      "id": "compatibility-conclusion",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (G : Type) [Group G] [Finite G] (T : Klanderman42.TransferSystem G),\n    Klanderman42.TwoComponents T → Klanderman42.TopIsolated T →\n      ¬ Klanderman42.LesserSimplyPaired T ∧ Klanderman42.Compatible T (Klanderman42.generated T)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-d04ab1b1a362bbf6fa20a48c19e76ed3df947097",
+  "reading": {
+    "en": {
+      "contribution": "The target formalizes both conclusions under the same component hypotheses. It uses actual subgroups, the undirected arrow graph, and the least transfer system containing the original system and the added arrow.",
+      "credit": "Sarah Klanderman, Chloe Lewis, Harlea Monson, Koki Shibata and Danika Van Niel state Conjecture 4.2 in arXiv:2511.13439v2, page 15. The fixed TrureTuring declaration supplies a quaternion-group refutation through the compatibility conjunct.",
+      "motivation": "The paper marks saturated, cosaturated and lesser simply paired systems in lattices of transfer systems. Conjecture 4.2 asks what the isolated whole-group vertex forces about lesser simple pairing and the extension obtained by adding one transfer.",
+      "statement": "Let $G$ be a finite group, let $e$ be its trivial subgroup, and let $T$ be a $G$-transfer system. Suppose the graph of transfer arrows has exactly two connected components, one containing $e$ and the other containing $G$, and the only arrow in the latter component is $G\\to G$. Then $T$ is not lesser simply paired (LSP), and $(T,U)$ is a compatible pair, where $U$ is the least $G$-transfer system containing $T$ and the arrow $e\\to G$.",
+      "title": "Klanderman et al.’s Conjecture 4.2 on Transfer System Compatibility"
+    },
+    "zh": {
+      "contribution": "Lean 目标用全部实际子群及其无向转移箭头图表达两个连通分支，并在同一组假设下保留两个结论。扩张是包含原系统和新增箭头的最小转移系统。",
+      "credit": "Sarah Klanderman、Chloe Lewis、Harlea Monson、Koki Shibata 和 Danika Van Niel 在 arXiv:2511.13439v2 第 15 页提出猜想 4.2。TrureTuring 的固定声明用四元数群反例否证相容性结论，从而否证整个合取。",
+      "motivation": "论文在转移系统的格上标注饱和、余饱和和 LSP 等性质。猜想 4.2 问全群顶点孤立时，原系统的 LSP 性质及加入一条转移后所得扩张的相容性如何。",
+      "statement": "设 $G$ 为有限群，$e$ 为其平凡子群，$T$ 为一个 $G$-转移系统。假设转移箭头图恰有两个连通分支，分别含有 $e$ 和 $G$，且含 $G$ 的分支中唯一的箭头是 $G\\to G$。则 $T$ 不具有 lesser simply paired 性质（LSP），并且 $(T,U)$ 是相容对，其中 $U$ 是包含 $T$ 及箭头 $e\\to G$ 的最小 $G$-转移系统。",
+      "title": "转移系统的相容性（Klanderman 等人的猜想 4.2）"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-042108-F513-KlandermanTransferSystemCompatibility",
+  "review_scope": {
+    "boundary_cases": "The trivial group fails the distinct-components premise. Reflexivity supplies G to G, and identity loops preserve all connected components. Equal subgroup inclusions are allowed in the saturation and compatibility conditions.",
+    "correspondence": {
+      "conclusion": "The original system fails LSP and is the first member of a compatible pair whose second member is the least transfer system generated by adjoining the bottom-to-top arrow.",
+      "correspondence": "Subgroup bottom and top represent e and G, infimum represents intersection, and actual SimpleGraph components realize reachability along unoriented transfers.",
+      "definitions": "Definition 2.1 gives the finite-group transfer axioms. Section 2.3 and Definitions 2.14 through 2.17 give ordinary generation, ordered compatibility, saturation, hull and the LSP predicate.",
+      "hypotheses": "For each finite group and each transfer system, the bottom and top components are distinct and exhaustive, and no nonidentity arrow in the system meets the top.",
+      "reviewer": "site-review-l6WWTDeQM9Skigrwf97xSSN9CbV3wNXWXu5lhWoIENo",
+      "scope": "The complete two-conjunct statement from page 15 is registered as an original conjecture. The pinned refutation addresses that conjunction through its compatibility conjunct.",
+      "source_statement": "Conjecture 4.2 on page 15 of arXiv:2511.13439v2 asserts both conclusions for a system with the two specified connected components."
+    },
+    "dependencies": "The frozen target imports Mathlib for finite groups, subgroup order and maps, and graph components. Its definitions implement the paper's Definitions 2.1 and 2.14 through 2.17 and the generation operation cited in section 2.3.",
+    "domains": "All finite groups, all their actual subgroups, and all transfer relations satisfying the five axioms of Definition 2.1. The printed section title does not impose a nonabelian hypothesis.",
+    "nonvacuity": "The archived quaternion-group example realizes both component conditions. The complete transfer system contains every allowed generator and is a saturated extension of any transfer system.",
+    "preparer": "site-publication-d04ab1b1a362bbf6fa20a48c19e76ed3df947097",
+    "reviewer": "site-review-l6WWTDeQM9Skigrwf97xSSN9CbV3wNXWXu5lhWoIENo",
+    "source_sha256": "56e69738196543f3151b2676b19f3153dbd1aff743f2726b4879dedc918636cf",
+    "target_digest": "8a6c3acf06a6dd9f33a963a586fb449dc00392e6fdde534244d007b805d22f22"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Sarah Klanderman",
+      "Chloe Lewis",
+      "Harlea Monson",
+      "Koki Shibata",
+      "Danika Van Niel"
+    ],
+    "locator": "§4, Conjecture 4.2, printed p. 15 (PDF p. 15), both conclusions.",
+    "path": "README.md",
+    "prior_credit": "Klanderman, Lewis, Monson, Shibata and Van Niel state Conjecture 4.2 in the cited version. The pinned TrureTuring declaration refutes the full conjunction via a quaternion-group counterexample to the compatibility clause.",
+    "revision": "d04ab1b1a362bbf6fa20a48c19e76ed3df947097",
+    "sha256": "56e69738196543f3151b2676b19f3153dbd1aff743f2726b4879dedc918636cf"
+  },
+  "source_digest": "56e69738196543f3151b2676b19f3153dbd1aff743f2726b4879dedc918636cf",
+  "sources": {
+    "README.md": {
+      "sha256": "56e69738196543f3151b2676b19f3153dbd1aff743f2726b4879dedc918636cf"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-!\nKlanderman, Lewis, Monson, Shibata and Van Niel, arXiv:2511.13439v2,\nConjecture 4.2, p. 15. The definitions follow §§2.1 and 2.3.\nAdapted from TrureTuring at 60e05b8f00446405fcf3d4251896a4c004852ef7.\n-/\n\nuniverse u\n\n/-- Definition 2.1 on the subgroup lattice of G. -/\nstructure Klanderman42.TransferSystem (G : Type u) [Group G] where\n  rel : Subgroup G → Subgroup G → Prop\n  refines : ∀ {K H}, rel K H → K ≤ H\n  refl : ∀ H, rel H H\n  trans : ∀ {K H L}, rel K H → rel H L → rel K L\n  restrict : ∀ {K H L}, rel K H → L ≤ H → rel (K ⊓ L) L\n  conjugate : ∀ (g : G) {K H}, rel K H →\n    rel (K.map (MulAut.conj g).toMonoidHom) (H.map (MulAut.conj g).toMonoidHom)\n\nvariable {G : Type u} [Group G]\n\n/-- Inclusion of the arrow relations. -/\ndef Klanderman42.Extends (T U : Klanderman42.TransferSystem G) : Prop :=\n  ∀ K H, T.rel K H → U.rel K H\n\n/-- Definition 2.14 for the ordered pair (T, U). -/\ndef Klanderman42.Compatible (T U : Klanderman42.TransferSystem G) : Prop :=\n  Klanderman42.Extends T U ∧ ∀ A B C : Subgroup G, B ≤ A → C ≤ A →\n    T.rel B A → U.rel (B ⊓ C) B → U.rel C A\n\n/-- Definition 2.15. -/\ndef Klanderman42.Saturated (T : Klanderman42.TransferSystem G) : Prop :=\n  ∀ L K H : Subgroup G, L ≤ K → K ≤ H → T.rel L H → T.rel K H\n\n/-- The arrow relation of the least saturated extension in Definition 2.16. -/\ndef Klanderman42.hull (T : Klanderman42.TransferSystem G) (K H : Subgroup G) : Prop :=\n  ∀ U : Klanderman42.TransferSystem G,\n    Klanderman42.Saturated U → Klanderman42.Extends T U → U.rel K H\n\n/-- Definition 2.17 with equality of arrow relations. -/\ndef Klanderman42.LesserSimplyPaired (T : Klanderman42.TransferSystem G) : Prop :=\n  ∀ U : Klanderman42.TransferSystem G, Klanderman42.Compatible T U →\n    (∀ K H, U.rel K H ↔ Klanderman42.hull T K H) ∨ (∀ K H, U.rel K H ↔ K ≤ H)\n\n/-- The underlying undirected graph of the transfer arrows between distinct subgroups. -/\ndef Klanderman42.arrowGraph (T : Klanderman42.TransferSystem G) : SimpleGraph (Subgroup G) where\n  Adj K H := K ≠ H ∧ (T.rel K H ∨ T.rel H K)\n  symm := ⟨by\n    intro K H h\n    exact ⟨Ne.symm h.1, h.2.symm⟩⟩\n  loopless := ⟨by intro K h; exact h.1 rfl⟩\n\n/-- Exactly two connected components, represented by the trivial and whole subgroups. -/\ndef Klanderman42.TwoComponents (T : Klanderman42.TransferSystem G) : Prop :=\n  (Klanderman42.arrowGraph T).connectedComponentMk ⊥ ≠\n      (Klanderman42.arrowGraph T).connectedComponentMk ⊤ ∧\n  ∀ c : (Klanderman42.arrowGraph T).ConnectedComponent,\n    c = (Klanderman42.arrowGraph T).connectedComponentMk ⊥ ∨\n    c = (Klanderman42.arrowGraph T).connectedComponentMk ⊤\n\n/-- The only arrow incident to the whole subgroup is its identity arrow. -/\ndef Klanderman42.TopIsolated (T : Klanderman42.TransferSystem G) : Prop :=\n  ∀ H, T.rel H ⊤ ∨ T.rel ⊤ H → H = ⊤\n\nprivate def Klanderman42.completeSystem (G : Type u) [Group G] :\n    Klanderman42.TransferSystem G where\n  rel := (· ≤ ·)\n  refines := by intro K H h; exact h\n  refl _ := le_rfl\n  trans := le_trans\n  restrict _ _ := inf_le_right\n  conjugate := by intro g K H h; exact Subgroup.map_mono h\n\n/-- The intersection of all transfer systems containing T and the arrow from bottom to top. -/\ndef Klanderman42.generated (T : Klanderman42.TransferSystem G) : Klanderman42.TransferSystem G where\n  rel K H := ∀ U : Klanderman42.TransferSystem G,\n    Klanderman42.Extends T U → U.rel ⊥ ⊤ → U.rel K H\n  refines := by\n    intro K H h\n    exact h (Klanderman42.completeSystem G) (fun _ _ h => T.refines h) bot_le\n  refl H U _ _ := U.refl H\n  trans h₁ h₂ U hT he := U.trans (h₁ U hT he) (h₂ U hT he)\n  restrict h hL U hT he := U.restrict (h U hT he) hL\n  conjugate := by\n    intro g K H h U hT he\n    exact U.conjugate g (h U hT he)\n\n/-- Conjecture 4.2 with both conclusions. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (G : Type) [Group G] [Finite G] (T : Klanderman42.TransferSystem G),\n    Klanderman42.TwoComponents T → Klanderman42.TopIsolated T →\n      ¬ Klanderman42.LesserSimplyPaired T ∧ Klanderman42.Compatible T (Klanderman42.generated T)\n",
+    "state": "preparing",
+    "target_digest": "8a6c3acf06a6dd9f33a963a586fb449dc00392e6fdde534244d007b805d22f22"
+  },
+  "target_id": "proposition"
+}
